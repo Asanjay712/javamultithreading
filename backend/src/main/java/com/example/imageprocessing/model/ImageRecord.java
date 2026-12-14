@@ -24,12 +24,18 @@ public class ImageRecord {
     private Integer threadCount;
     private String concurrencyMode;
 
-    // Map byte[] directly to VARBINARY/bytea without @Lob to ensure compatibility across H2 and PostgreSQL without OID issues
-    @Column(name = "original_data", length = 52428800) // Up to 50MB
-    private byte[] originalData;
+    /**
+     * Absolute path on the server's filesystem where the processed image was written.
+     * We deliberately do NOT store raw bytes in the database — for large images that
+     * would cause OOM and fill the DB. The download endpoint streams this file directly.
+     */
+    @Column(name = "processed_file_path", length = 1024)
+    private String processedFilePath;
 
-    @Column(name = "processed_data", length = 52428800) // Up to 50MB
-    private byte[] processedData;
+    /** Processing status: PENDING | PROCESSING | COMPLETED | FAILED */
+    @Column(name = "status", length = 16)
+    private String status = "COMPLETED";
 
     private LocalDateTime createdAt;
 }
+
